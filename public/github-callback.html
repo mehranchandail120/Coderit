@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!--
+  GitHub OAuth callback page.
+  Set this exact URL as your GitHub OAuth App's "Authorization callback URL",
+  e.g. https://quickcode-oauth.vercel.app/github-callback.html
+
+  Flow:
+    1. QuickCode opens a popup pointed at GitHub's authorize URL.
+    2. User logs in / approves the app on GitHub's site.
+    3. GitHub redirects the popup here, with ?code=... in the URL.
+    4. This page immediately posts { source, code } back to the window
+       that opened it (QuickCode's main tab) and closes itself.
+-->
+<html>
+<head><meta charset="utf-8"><title>Connecting to GitHub…</title></head>
+<body style="font-family:sans-serif; display:flex; align-items:center; justify-content:center; height:100vh; margin:0; background:#111;">
+  <p style="color:#eee;">Connecting to GitHub… you can close this window.</p>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      const error = params.get('error');
+
+      if (window.opener) {
+        window.opener.postMessage({
+          source: 'quickcode-github-oauth',
+          code: code || null,
+          error: error || null
+        }, '*');
+      }
+
+      // Give the postMessage a moment to deliver, then close the popup.
+      setTimeout(function () { window.close(); }, 300);
+    })();
+  </script>
+</body>
+</html>
