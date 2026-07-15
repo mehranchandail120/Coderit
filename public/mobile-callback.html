@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!--
+  GitHub OAuth callback page FOR THE CODERIT MOBILE (Flutter) APP.
+
+  Set this exact URL as a SECOND "Authorization callback URL" on the same
+  GitHub OAuth App used by the QuickCode web proxy:
+    https://coderit-mu.vercel.app/mobile-callback.html
+
+  Flow:
+    1. CoderIt (Flutter) opens this URL via flutter_web_auth_2, pointed at
+       GitHub's /login/oauth/authorize with redirect_uri = THIS page.
+    2. User logs in / approves the app on GitHub's site (in an in-app
+       browser tab / Chrome Custom Tab).
+    3. GitHub redirects back here with ?code=... in the URL.
+    4. This page immediately 302-redirects to the app's custom URL scheme
+       (coderit://github-callback?code=...), which flutter_web_auth_2
+       intercepts and returns to the Dart side. No secrets touch this page.
+-->
+<html>
+<head><meta charset="utf-8"><title>Connecting to GitHub…</title></head>
+<body style="font-family:sans-serif; display:flex; align-items:center; justify-content:center; height:100vh; margin:0; background:#111;">
+  <p style="color:#eee;">Connecting to GitHub… returning to CoderIt.</p>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      const error = params.get('error');
+      const errorDescription = params.get('error_description');
+
+      const target = new URL('coderit://github-callback');
+      if (code) target.searchParams.set('code', code);
+      if (error) target.searchParams.set('error', error);
+      if (errorDescription) target.searchParams.set('error_description', errorDescription);
+
+      window.location.replace(target.toString());
+    })();
+  </script>
+</body>
+</html>
